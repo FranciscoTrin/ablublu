@@ -1,0 +1,316 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Courier Prime',monospace;}
+  .wrapper{padding:1.5rem 0;max-width:700px;}
+  .tabs{display:flex;gap:4px;margin-bottom:1.5rem;border-bottom:2px solid var(--color-border-primary);}
+  .tab-btn{font-family:'Courier Prime',monospace;font-size:13px;font-weight:700;padding:8px 16px;border:1px solid var(--color-border-secondary);border-bottom:none;background:var(--color-background-secondary);color:var(--color-text-secondary);cursor:pointer;border-radius:var(--border-radius-md) var(--border-radius-md) 0 0;letter-spacing:.05em;text-transform:uppercase;}
+  .tab-btn.active{background:var(--color-background-primary);color:var(--color-text-primary);border-color:var(--color-border-primary);position:relative;bottom:-1px;}
+  .panel{display:none;}.panel.active{display:block;}
+  .newspaper{background:#f5f0e0;border:1px solid #c8b89a;border-radius:4px;padding:1.5rem;margin-bottom:1.5rem;position:relative;font-family:'Playfair Display',serif;color:#1a1208;}
+  .newspaper::before{content:'';position:absolute;inset:4px;border:.5px solid #c8b89a;pointer-events:none;}
+  .paper-header{text-align:center;border-bottom:3px double #1a1208;padding-bottom:8px;margin-bottom:8px;}
+  .paper-masthead{font-family:'UnifrakturMaguntia',cursive;font-size:28px;letter-spacing:.02em;line-height:1.1;color:#1a1208;}
+  .paper-meta{font-size:10px;letter-spacing:.08em;color:#555;margin-top:3px;font-family:'Courier Prime',monospace;}
+  .paper-rule{border:none;border-top:1px solid #1a1208;margin:4px 0;}
+  .news-headline{font-family:'Playfair Display',serif;font-size:18px;font-weight:900;line-height:1.2;margin:10px 0 6px;text-transform:uppercase;letter-spacing:.02em;}
+  .news-sub{font-size:12px;font-style:italic;color:#444;margin-bottom:8px;}
+  .news-dateline{font-family:'Courier Prime',monospace;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;color:#333;}
+  .news-body{font-family:'Playfair Display',serif;font-size:12.5px;line-height:1.72;text-align:justify;color:#1a1208;}
+  .news-body.two-col{column-count:2;column-gap:1.3rem;}
+  .news-body p{margin-bottom:.7em;}
+  .news-divider{border:none;border-top:1px solid #8a7460;margin:12px 0;}
+  .news-tag{display:inline-block;font-family:'Courier Prime',monospace;font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;border:1px solid #1a1208;padding:2px 6px;margin-bottom:6px;color:#1a1208;}
+  .aged{position:absolute;top:12px;right:16px;font-family:'Courier Prime',monospace;font-size:9px;color:#8a7460;letter-spacing:.1em;}
+  .pull-quote{border-left:3px solid #8a7460;padding:6px 12px;margin:10px 0;font-style:italic;font-size:13px;color:#3a2a00;column-span:all;}
+  .byline{font-family:'Courier Prime',monospace;font-size:10px;letter-spacing:.08em;color:#555;margin-bottom:8px;text-transform:uppercase;}
+  .police-file{background:var(--color-background-primary);border:1px solid var(--color-border-secondary);border-radius:4px;margin-bottom:1.2rem;overflow:hidden;font-family:'Courier Prime',monospace;}
+  .file-header{background:#1a2744;color:#e8dcc8;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;}
+  .file-org{font-size:9px;letter-spacing:.15em;text-transform:uppercase;opacity:.75;}
+  .file-dept{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-top:2px;}
+  .file-number{text-align:right;}
+  .file-num-label{font-size:9px;opacity:.7;letter-spacing:.1em;text-transform:uppercase;}
+  .file-num-val{font-size:14px;font-weight:700;letter-spacing:.05em;}
+  .file-status{text-align:center;font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;padding:4px;}
+  .file-status.closed{background:#8a3a3a;color:#f0e0e0;}
+  .file-body{padding:12px 16px;}
+  .file-photo-row{display:flex;gap:16px;margin-bottom:12px;}
+  .file-photo{width:72px;height:88px;border:1px solid var(--color-border-secondary);flex-shrink:0;display:flex;align-items:center;justify-content:center;background:var(--color-background-secondary);font-size:9px;color:var(--color-text-secondary);text-align:center;letter-spacing:.05em;font-style:italic;position:relative;}
+  .file-photo::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,transparent,transparent 4px,rgba(0,0,0,.03) 4px,rgba(0,0,0,.03) 5px);}
+  .photo-icon{font-size:28px;color:var(--color-text-tertiary);display:block;margin-bottom:4px;}
+  .file-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;}
+  .field-label{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--color-text-secondary);margin-bottom:1px;}
+  .field-val{font-size:12px;font-weight:700;color:var(--color-text-primary);border-bottom:.5px solid var(--color-border-tertiary);padding-bottom:2px;font-family:'Courier Prime',monospace;}
+  .field-val.dash{border-bottom:1px dashed var(--color-border-secondary);}
+  .file-section-title{font-size:9px;letter-spacing:.15em;text-transform:uppercase;font-weight:700;color:var(--color-text-secondary);border-top:1px solid var(--color-border-tertiary);margin:10px 0 8px;padding-top:8px;}
+  .file-notes{font-size:11.5px;line-height:1.55;color:var(--color-text-primary);background:var(--color-background-secondary);border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:8px 10px;}
+  .stamp{display:inline-block;border:3px solid #8a3a3a;color:#8a3a3a;font-size:13px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;padding:4px 10px;transform:rotate(-7deg);opacity:.85;margin-top:10px;border-radius:2px;}
+  .file-footer{border-top:1px solid var(--color-border-tertiary);padding:8px 16px;display:flex;justify-content:space-between;align-items:center;font-size:10px;color:var(--color-text-secondary);letter-spacing:.05em;}
+  .nav-controls{display:flex;align-items:center;gap:8px;margin-bottom:1rem;}
+  .nav-controls button{font-family:'Courier Prime',monospace;font-size:11px;font-weight:700;padding:5px 12px;letter-spacing:.05em;cursor:pointer;}
+  .nav-info{font-family:'Courier Prime',monospace;font-size:11px;color:var(--color-text-secondary);flex:1;text-align:center;letter-spacing:.08em;text-transform:uppercase;}
+</style>
+
+<div class="wrapper">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('news')">📰 Notícias</button>
+    <button class="tab-btn" onclick="switchTab('police')">🗂 Fichas Policiais</button>
+  </div>
+  <div class="panel active" id="panel-news">
+    <div class="nav-controls">
+      <button onclick="prev('news')">← Anterior</button>
+      <span class="nav-info" id="news-info"></span>
+      <button onclick="next('news')">Próxima →</button>
+    </div>
+    <div id="news-container"></div>
+  </div>
+  <div class="panel" id="panel-police">
+    <div class="nav-controls">
+      <button onclick="prev('police')">← Anterior</button>
+      <span class="nav-info" id="police-info"></span>
+      <button onclick="next('police')">Próxima →</button>
+    </div>
+    <div id="police-container"></div>
+  </div>
+</div>
+
+<script>
+const N=[
+  {
+    ts:20230621,date:"22 de Junho de 2023",edition:"Ano LXXXVIII — N.º 22.104",tag:"REPORTAGEM",
+    headline:"CINQUENTA E SEIS ANOS APÓS O ENCERRAMENTO, BOA ESPERANÇA CONTINUA SEM DESTINO",
+    sub:"Famílias de desaparecidos ligados ao hospital abandonado voltam a pedir resposta às autoridades; câmara municipal não tem prazo para a demolição",
+    byline:"Por Filipe Andrade, redactor",dateline:"VILA DO CONDE, 21 de Junho —",twocol:true,
+    body:`<p>O Hospital da Boa Esperança foi encerrado há cinquenta e seis anos. Nesse tempo, Portugal saiu de uma ditadura, aderiu à Europa e atravessou crises que transformaram o país. O hospital ficou onde estava, com as mesmas janelas partidas da mesma maneira que em 1967.</p><p>Esta redacção contactou a Câmara Municipal de Vila do Conde para saber o que está previsto para o edifício. O gabinete do presidente respondeu por escrito que «o assunto está em avaliação» e que não há prazo definido para qualquer intervenção. É a mesma resposta que este jornal recebeu em 1990, em 1999 e em 2011.</p><div class="pull-quote">«O meu pai desapareceu em 1977. Tenho cinquenta e dois anos e nunca soube o que aconteceu. O hospital ainda está lá. Isso diz tudo.» — filha de desaparecido, pediu anonimato</div><p>Falámos com quatro famílias. Nenhuma quis ser identificada. Todas partilham a mesma queixa: os processos foram encerrados em menos de um mês, sem diligências que considerem minimamente suficientes. A PSP de Vila do Conde recusou comentar casos arquivados.</p>`
+  },
+  {
+    ts:20200305,date:"6 de Março de 2020",edition:"Ano LXXXV — N.º 20.701",tag:"INVESTIGAÇÃO",
+    headline:"OBRAS DE SELAGEM DO BOA ESPERANÇA INTERROMPIDAS AO FIM DE TRÊS DIAS",
+    sub:"Construtora rescindiu contrato sem explicação pública; entradas parcialmente tapadas mostram sinais de terem sido abertas do interior",
+    byline:"Por Filipe Andrade, redactor",dateline:"VILA DO CONDE, 5 de Março —",twocol:true,
+    body:`<p>As obras de selagem do Hospital da Boa Esperança, adjudicadas em Abril de 2017 e que deveriam ter ficado concluídas em Setembro desse mesmo ano, foram finalmente iniciadas em Fevereiro — com dois anos e meio de atraso — e interrompidas ao fim de três dias de trabalho.</p><p>A empresa adjudicatária, Construções Marta & Filhos, rescindiu o contrato alegando «razões internas». O gerente, Augusto Marta, não atendeu o telefone durante duas semanas. A esposa disse que «ele não quer falar sobre isso».</p><p>Um dos trabalhadores que participou nas obras, que pediu anonimato, disse apenas: «Não foi por razões internas. Mas não vou dizer mais.»</p><p>A câmara municipal não respondeu aos pedidos de esclarecimento desta redacção. O detalhe mais perturbante: as entradas que foram parcialmente tapadas nos três dias de trabalho mostram sinais de terem sido reabertas — do interior.</p>`
+  },
+  {
+    ts:20190305,date:"5 de Março de 2019",edition:"Ano LXXXIV — N.º 20.389",tag:"DESAPARECIMENTO",
+    headline:"HOMEM DE 58 ANOS DESAPARECE DURANTE CAMINHADA MATINAL NAS IMEDIAÇÕES DO BOA ESPERANÇA",
+    sub:"Jorge Baptista percorria o mesmo trilho há vinte anos; PSP recusa estabelecer ligação com outros casos na zona",
+    byline:null,dateline:"VILA DO CONDE, 4 de Março —",twocol:false,
+    body:`<p>Jorge Manuel Baptista, 58 anos, reformado e residente em Vila do Conde, desapareceu durante a sua caminhada matinal de segunda-feira. A mulher, Conceição Baptista, contactou a PSP ao fim da manhã quando o marido não regressou a casa para o almoço — algo que, segundo declarou, nunca havia acontecido em vinte anos de casamento.</p><p>Jorge percorria habitualmente um trilho que passa a menos de trezentos metros do perímetro do Hospital da Boa Esperança. Amigos relataram que nos últimos meses comentava ter «a sensação de ser observado» naquela zona durante as caminhadas.</p><p>A PSP realizou buscas durante três dias sem resultado. O filho, Nuno Baptista, contactou este jornal para lembrar outros desaparecimentos semelhantes ocorridos na mesma área ao longo das décadas. A PSP recusou comentar uma eventual ligação entre casos. O processo foi arquivado como fuga voluntária.</p>`
+  },
+  {
+    ts:20170406,date:"7 de Abril de 2017",edition:"Ano LXXXII — N.º 19.788",tag:"MUNICÍPIO",
+    headline:"CÂMARA ADJUDICA SELAGEM DO BOA ESPERANÇA POR 47 MIL EUROS — MORADORES AGUARDAM COM CEPTICISMO",
+    sub:"É a terceira aprovação formal de obras no edifício em trinta anos; as duas anteriores não chegaram a ser concluídas",
+    byline:null,dateline:"VILA DO CONDE, 6 de Abril —",twocol:false,
+    body:`<p>A Câmara Municipal de Vila do Conde anunciou ontem a adjudicação das obras de selagem do Hospital da Boa Esperança à empresa Construções Marta & Filhos pelo valor de quarenta e sete mil euros. Os trabalhos incluem o tapamento de todas as entradas e aberturas do edifício, vedação perimetral reforçada e sinalética de proibição de acesso. O prazo de conclusão é Setembro.</p><p>Os moradores mais velhos ouviram o anúncio com uma familiaridade que não é entusiasmo. A câmara aprovou a selagem do edifício em 1979. E em 1985. E em 1990. Em nenhum dos casos os trabalhos foram concluídos — por falta de verba, por mudança de executivo, ou por razões que nunca foram publicamente explicadas.</p><p>O presidente da câmara garantiu que «desta vez é diferente» porque «há financiamento garantido e empresa contratada». Questionado sobre as tentativas anteriores, afirmou que «não estava em funções nessas alturas e prefere não comentar». Este jornal marcará o prazo de Setembro na agenda.</p>`
+  },
+  {
+    ts:20150807,date:"8 de Outubro de 2015",edition:"Ano LXXX — N.º 19.341",tag:"DESAPARECIMENTO",
+    headline:"MÃE DE MENOR DESAPARECE AO PROCURAR FILHO NAS IMEDIAÇÕES DO HOSPITAL DA BOA ESPERANÇA",
+    sub:"Maria Tavares, 37 anos, saiu de casa ao final da tarde; o filho de 12 anos regressou a casa durante a noite — a mãe nunca voltou",
+    byline:null,dateline:"VILA DO CONDE, 7 de Outubro —",twocol:true,
+    body:`<p>Maria de Fátima Tavares, 37 anos, residente na Rua do Padrão em Vila do Conde, desapareceu na noite de terça-feira em circunstâncias que a PSP descreve como «não conclusivas». A mulher saiu de casa ao final da tarde para tentar localizar o filho mais novo, de 12 anos, que havia saído sem autorização e cujo paradeiro era desconhecido.</p><p>O rapaz regressou a casa durante a noite, sem ter encontrado a mãe pelo caminho. Ao chegar, encontrou a porta aberta, as luzes acesas e o telemóvel da mãe com várias chamadas não atendidas. As últimas mensagens de Maria diziam que se dirigia às redondezas do hospital abandonado — zona conhecida por ser frequentada por jovens.</p><p>A PSP realizou buscas durante três dias. Os cães de rastreio encontraram o rasto da mulher junto ao muro norte do hospital e perderam-no ali mesmo, sem explicação. Nenhum pertence foi localizado. O processo foi arquivado como fuga voluntária, conclusão que a família ouviu com a expressão de quem foi insultado.</p>`
+  },
+  {
+    ts:20140111,date:"12 de Janeiro de 2014",edition:"Ano LXXIX — N.º 18.508",tag:"CASO INSÓLITO",
+    headline:"INVESTIGADORA DA UNIVERSIDADE DO PORTO DESAPARECE — VIATURA ENCONTRADA JUNTO AO BOA ESPERANÇA",
+    sub:"Catarina Lemos deixou carro, computador e mala no portão do hospital; ficheiros de investigação sobre o edifício tinham sido apagados",
+    byline:null,dateline:"VILA DO CONDE, 11 de Janeiro —",twocol:true,
+    body:`<p>Catarina Isabel Lemos, 38 anos, doutorada em história da medicina pela Universidade do Porto, desapareceu no decurso de trabalho de campo sobre estabelecimentos psiquiátricos encerrados em Portugal. O Hospital da Boa Esperança era o caso de estudo central da sua investigação.</p><p>O Renault Clio cinzento foi encontrado pela GNR junto ao portão principal numa manhã de quinta-feira. Motor frio, portas fechadas à chave, mala no banco de trás, computador portátil no assento do passageiro. Quando a família acedeu aos ficheiros, a pasta de trabalho sobre o Hospital da Boa Esperança estava vazia — apagada.</p><p>A PJ do Porto abriu inquérito e encerrou-o dez dias depois. Sobre os ficheiros apagados, o relatório final contém uma única linha: <em>«detalhe sem relevância para as diligências»</em>. O orientador de Catarina, o Prof. Rui Sequeira, afirmou estar «estarrecido» com a velocidade do arquivamento. Deixou de falar com a imprensa pouco depois.</p>`
+  },
+  {
+    ts:20111103,date:"3 de Novembro de 2011",edition:"Ano LXXVI — N.º 17.201",tag:"CIÊNCIA E SOCIEDADE",
+    headline:"INVESTIGADORA DA UP ESTUDA PADRÕES DE DESAPARECIMENTO EM ZONAS PERIFÉRICAS — BOA ESPERANÇA É CASO DE ESTUDO",
+    sub:"Dra. Sandra Figueiredo identificou dezasseis casos em Portugal com características comuns: ausência de pistas, processos encerrados em menos de um mês",
+    byline:null,dateline:"PORTO, 2 de Novembro —",twocol:false,
+    body:`<p>Uma investigadora do Instituto de Sociologia da Universidade do Porto está a desenvolver um estudo sobre desaparecimentos não resolvidos em zonas periféricas de Portugal, com especial atenção a casos encerrados como fugas voluntárias sem qualquer evidência de suporte. O Hospital da Boa Esperança, em Vila do Conde, é um dos casos de estudo.</p><p>A Dra. Sandra Figueiredo identificou dezasseis casos em todo o país com características semelhantes: ausência total de vestígios físicos, encerramento dos processos em menos de um mês, e localização dos desaparecimentos nas imediações de edifícios abandonados de utilização institucional — hospitais, prisões, orfanatos.</p><p>«O que me interessa não é o sobrenatural. O que me interessa é perceber por que razão estes casos são sistematicamente encerrados sem diligências mínimas», explicou ao nosso jornal. A investigação é financiada por uma bolsa da FCT. A Dra. Figueiredo pediu às famílias das vítimas ligadas ao Boa Esperança que a contactem. Até agora, quatro famílias responderam.</p>`
+  },
+  {
+    ts:20091031,date:"31 de Outubro de 2007",edition:"Ano LXXII — N.º 15.603",tag:"CASO INSÓLITO",
+    headline:"HOMEM DESAPARECIDO HÁ TRÊS DIAS É ENCONTRADO DESORIENTADO A DOIS QUILÓMETROS DO BOA ESPERANÇA",
+    sub:"Rodrigo Valente, 29 anos, não apresenta lesões físicas; médicos não encontraram explicação para o estado do doente",
+    byline:null,dateline:"VILA DO CONDE, 30 de Outubro —",twocol:false,
+    body:`<p>Em vinte anos de desaparecimentos ligados à zona do Hospital da Boa Esperança, nunca ninguém tinha voltado. Até sábado de manhã.</p><p>Rodrigo Filipe Valente, 29 anos, auxiliar de armazém, foi encontrado por um casal de agricultores na Estrada do Monte, descalço, imóvel no meio do caminho e sem reagir a estímulos. Tinha desaparecido na quinta-feira à noite.</p><p>Foi internado no Hospital de Santo António para observação. Os médicos não encontraram lesões físicas, nem intoxicação, nem qualquer patologia que explicasse o estado do doente. Quando recuperou suficientemente para falar, disse não se lembrar de nada. Instado a tentar, disse: <em>«Não havia nada. Nenhum som, nenhuma luz. Só espera.»</em> Depois recusou continuar.</p><p>A mulher disse ao nosso jornal que o marido «não é o mesmo desde que voltou». Rodrigo Valente recusa entrevistas.</p>`
+  },
+  {
+    ts:20090805,date:"5 de Agosto de 2009",edition:"Ano LXXIV — N.º 16.242",tag:"DESAPARECIMENTO",
+    headline:"ENFERMEIRA REFORMADA DESAPARECE DURANTE VAGA DE CALOR — FAMÍLIA SUSPEITA DE LIGAÇÃO AO BOA ESPERANÇA",
+    sub:"Benedita Carvalho, 71 anos, prestou serviço no hospital até ao encerramento em 1967; nos meses anteriores afirmava ouvir 'vozes'",
+    byline:null,dateline:"VILA DO CONDE, 4 de Agosto —",twocol:false,
+    body:`<p>Benedita Rosa Carvalho, 71 anos, enfermeira reformada que prestou serviço no Hospital da Boa Esperança até ao encerramento em 1967, desapareceu durante a tarde de domingo no pico da vaga de calor que assolou o litoral norte. A filha, Lurdes, que vive com a mãe, saiu de manhã para o mercado. Quando regressou, a porta da rua estava aberta e a casa vazia.</p><p>O que intriga a família é o comportamento das semanas anteriores. Benedita acordava a meio da noite, ficava sentada na cozinha até de manhã, e afirmava que «ouvia coisas» sem conseguir ser mais específica. Os médicos não encontraram nada de errado. «Levei-a a três consultas», disse Lurdes. «Todos disseram que estava bem.»</p><p>As autoridades realizaram buscas durante dois dias sem resultado. A GNR classificou o caso como desaparecimento de idosa com possível desorientação — conclusão que a família rejeita, dado que nenhuma desorientação cognitiva havia sido diagnosticada.</p>`
+  },
+  {
+    ts:20050914,date:"14 de Setembro de 2005",edition:"Ano LXX — N.º 14.887",tag:"INVESTIGAÇÃO",
+    headline:"DETECTIVE PRIVADO CONTRATADO POR FAMÍLIA DE DESAPARECIDO ENCERRA INVESTIGAÇÃO E DEVOLVE HONORÁRIOS",
+    sub:"Hélio Mendes passou seis meses a investigar um caso ligado ao Boa Esperança; afirma ter identificado um padrão mas recusa revelar conclusões",
+    byline:"Por Ana Cristina Bessa, redactora",dateline:"VILA DO CONDE, 13 de Setembro —",twocol:true,
+    body:`<p>Hélio Mendes é detective privado há dezoito anos. Trabalhou em fraude empresarial, buscas de herança, casos que ele descreve com a indiferença de quem já viu tudo. Diz que nunca devolveu honorários a um cliente. Nunca, excepto uma vez.</p><p>Em 2004, foi contratado por uma família de Vila do Conde para investigar um desaparecimento ligado ao Hospital da Boa Esperança. Passou seis meses no terreno. Entrevistou vizinhos, antigos funcionários do hospital, familiares de outras vítimas. Obteve acesso informal a alguns relatórios policiais arquivados.</p><p>«Há um padrão», disse ao nosso jornal, numa conversa que nos pediu que não fosse gravada. «Não é apenas a localização. É a ausência total de vestígios físicos em todos os casos. As pessoas chegam àquele perímetro e deixam de existir para os instrumentos que eu sei usar.»</p><div class="pull-quote">«Há um ponto a partir do qual a investigação deixa de fazer sentido nos termos em que eu sei investigar.»</div><p>Devolveu os honorários porque, nas suas palavras, «chegar mais longe implicaria perguntas para as quais não quero as respostas». Recusou continuar a entrevista e saiu a pagar o café.</p>`
+  },
+  {
+    ts:20030316,date:"16 de Março de 2003",edition:"Ano LXVIII — N.º 13.903",tag:"DESAPARECIMENTO",
+    headline:"ADOLESCENTE DE 16 ANOS DESAPARECE NO INTERIOR DO HOSPITAL DA BOA ESPERANÇA",
+    sub:"Tomás Figueiredo entrou no edifício abandonado na noite de sexta-feira na presença de quatro amigos; PSP diz que saiu por saída alternativa",
+    byline:null,dateline:"VILA DO CONDE, 15 de Março —",twocol:true,
+    body:`<p>Tomás Eduardo Figueiredo, 16 anos, estudante do ensino secundário, desapareceu na noite de sexta-feira no interior do Hospital da Boa Esperança. O jovem entrou no edifício abandonado acompanhado de uma aposta com colegas: regressaria com uma fotografia tirada dentro do hospital.</p><p>Segundo os quatro amigos que permaneceram do lado de fora, Tomás não voltou a sair. Esperaram mais de uma hora antes de chamar auxílio. A PSP inspeccionou o edifício de manhã com bombeiros voluntários — percorreram todos os pisos acessíveis sem encontrar rasto do rapaz, nem da câmara fotográfica descartável que levava.</p><p>A conclusão oficial foi que Tomás «poderá ter saído por uma abertura alternativa» existente no imóvel degradado. Os amigos responderam que estiveram à única entrada visível durante toda a noite. O processo foi arquivado sem que essa contradição fosse resolvida.</p>`
+  },
+  {
+    ts:20011222,date:"22 de Junho de 2001",edition:"Ano LXVI — N.º 13.201",tag:"ENTREVISTA",
+    headline:"«AQUELE EDIFÍCIO NUNCA ME DEIXOU ENTRAR» — PÁROCO DE VILA DO CONDE RECORDA VISITAS AO BOA ESPERANÇA",
+    sub:"O Padre Manuel Rocha visitou os doentes internados durante os anos 60; desde o encerramento, só foi uma vez ao portão",
+    byline:"Entrevista conduzida por Ana Cristina Bessa",dateline:null,twocol:true,
+    body:`<p>O Padre Manuel Rocha tem setenta e quatro anos e memória longa. Visitou os doentes internados no Hospital da Boa Esperança durante toda a década de sessenta, até ao encerramento. «Era um lugar triste, como todos os hospitais psiquiátricos da época. Os doentes eram tratados com os métodos que havia — que hoje consideraríamos desumanos. Havia sofrimento genuíno naquelas paredes.»</p><p><strong>Voltou lá depois do encerramento?</strong></p><p>«Uma vez, em 1971. Fui com a intenção de rezar pelos que lá sofreram. Cheguei ao portão, olhei para o edifício — e não consegui entrar. Não senti medo exactamente. Senti que não devia. Voltei para trás.»</p><p><strong>Acredita que o edifício tem ligação com os desaparecimentos?</strong></p><p>«Não sou pessoa de superstições. Mas acredito que certos lugares guardam aquilo que viveram. E aquele lugar viveu muita dor durante muitos anos.»</p><div class="pull-quote">«Há anos que não passo naquela estrada de propósito. Nunca consegui explicar bem porquê.»</div>`
+  },
+  {
+    ts:19991217,date:"17 de Dezembro de 1999",edition:"Ano LXIV — N.º 12.408",tag:"REPORTAGEM",
+    headline:"VINTE E DOIS ANOS, SEIS DESAPARECIMENTOS, NENHUMA RESPOSTA DAS AUTORIDADES",
+    sub:"Famílias de desaparecidos ligados ao Hospital da Boa Esperança falam pela primeira vez em conjunto; PSP e câmara municipal recusaram comentar",
+    byline:"Por Ana Cristina Bessa, redactora",dateline:"VILA DO CONDE, 16 de Dezembro —",twocol:true,
+    body:`<p>Não existe nenhuma lista oficial. Não há nenhum arquivo da PSP nem registo da câmara municipal que reúna os casos. Existe apenas a memória de quem ficou — as conversas em voz baixa no café, os papéis amarelecidos que certas famílias guardam em caixas de sapatos.</p><p>Esta redacção passou dois meses a recolher essa lista. Desde 1977, identificámos pelo menos seis pessoas desaparecidas nas imediações do Hospital da Boa Esperança. Seis casos. Seis arquivamentos. Nenhuma pista, nenhum corpo, nenhuma explicação.</p><div class="pull-quote">«A polícia chegava, fazia umas perguntas, ia embora. Nunca senti que estavam mesmo à procura.» — familiar de desaparecido, pediu anonimato</div><p>Pedimos à PSP e à PJ uma lista dos desaparecimentos registados na área. Ambas recusaram, invocando a «confidencialidade dos processos arquivados». Pedimos ao presidente da câmara um comentário sobre o edifício. O gabinete respondeu por escrito: «O Hospital da Boa Esperança é propriedade privada e não é da competência municipal.»</p>`
+  },
+  {
+    ts:19971030,date:"30 de Outubro de 1997",edition:"Ano LXII — N.º 11.544",tag:"DESAPARECIMENTO",
+    headline:"MULHER DESAPARECE EM TRAJECTO QUE NÃO CORRESPONDE AO DESTINO DECLARADO",
+    sub:"Elvira Monteiro, 52 anos, disse ao marido que ia ao cemitério; testemunha afirma tê-la visto junto ao hospital encerrado, na direcção oposta",
+    byline:null,dateline:"VILA DO CONDE, 29 de Outubro —",twocol:false,
+    body:`<p>Elvira das Dores Monteiro, 52 anos, saiu de casa na tarde de domingo para visitar o túmulo da mãe no cemitério municipal. O cemitério fica a norte da vila. O Hospital da Boa Esperança fica a sudeste. São direcções opostas, e ainda assim D. Fátima Sousa, que mora na Estrada Velha, tem a certeza de ter visto Elvira — «o vestido floral, aquele casaco bege» — a caminhar em direcção ao hospital.</p><p>«Chamei por ela, mas não virou. Ia devagar, muito devagar, com os braços ao lado do corpo. Não parecia ela», disse D. Fátima. A GNR registou o depoimento. Não deu seguimento.</p><p>As buscas de segunda-feira não produziram resultado. O marido, Artur Monteiro, passou a semana a percorrer os terrenos sozinho, com uma lanterna. Encontrou silêncio. O processo foi encerrado ao fim de uma semana como fuga voluntária. Artur ainda vai lá, às vezes, segundo os vizinhos.</p>`
+  },
+  {
+    ts:19930418,date:"19 de Abril de 1993",edition:"Ano LVIII — N.º 9.888",tag:"DESAPARECIMENTO",
+    headline:"JORNALISTA QUE INVESTIGAVA O BOA ESPERANÇA DESAPARECE — CADERNO DE NOTAS ENCONTRADO NO CARRO",
+    sub:"Paulo Simões, repórter do Primeiro de Janeiro, deixou o automóvel estacionado junto ao hospital; páginas finais do caderno estavam em branco",
+    byline:null,dateline:"VILA DO CONDE, 18 de Abril —",twocol:false,
+    body:`<p>Paulo Renato Simões, 31 anos, repórter do jornal O Primeiro de Janeiro, desapareceu algures entre a estrada e o Hospital da Boa Esperança. O Renault 5 branco foi encontrado no acostamento, impecavelmente estacionado e fechado à chave. Dentro, o caderno de notas — aberto, como se largado a meio de uma ideia. As últimas páginas escritas eram de dois dias antes. As seguintes estavam em branco.</p><p>Os colegas descreveram Paulo como meticuloso: tomava nota de tudo, incluindo impressões pessoais e preços dos cafés que bebia durante os trabalhos. O facto de o caderno estar vazio era, para eles, mais perturbante do que qualquer outra coisa encontrada.</p><p>A PJ abriu investigação, inspeccionou o interior do hospital e encerrou o processo três semanas depois sem uma linha de conclusão útil. O carro e o caderno foram devolvidos à família. As páginas continuam em branco.</p>`
+  },
+  {
+    ts:19900203,date:"3 de Fevereiro de 1990",edition:"Ano LV — N.º 8.444",tag:"CÂMARA MUNICIPAL",
+    headline:"CÂMARA MUNICIPAL CHUMBA PROPOSTA DE DEMOLIÇÃO DO BOA ESPERANÇA POR FALTA DE VERBA",
+    sub:"Vereador Augusto Seixas apresentou proposta com orçamento de 12 mil contos; selagem do edifício aprovada 'em princípio', sem prazo definido",
+    byline:null,dateline:"VILA DO CONDE, 2 de Fevereiro —",twocol:false,
+    body:`<p>Numa sessão ordinária que se prolongou até às onze da noite, a Câmara Municipal de Vila do Conde chumbou ontem a proposta do vereador Augusto Seixas para a demolição do Hospital da Boa Esperança. A proposta foi rejeitada com cinco votos contra e dois a favor, invocando-se a «actual conjuntura orçamental» e a necessidade de «aguardar por fundos comunitários».</p><p>O vereador Seixas não escondeu a frustração. «Este edifício está a deteriorar-se há vinte e três anos. Já tivemos desaparecimentos nas redondezas, já tivemos jovens a entrar sem autorização, já tivemos um tecto que cedeu em 1986. Quantas razões são precisas?»</p><p>A câmara aprovou em contrapartida uma proposta de selagem das entradas «até ao final do primeiro semestre», sem prazo concreto. Este jornal recorda que a selagem foi aprovada «em princípio» em 1979, em 1982 e em 1985. O edifício permanece acessível.</p>`
+  },
+  {
+    ts:19890608,date:"8 de Junho de 1989",edition:"Ano LIV — N.º 8.202",tag:"DESAPARECIMENTO",
+    headline:"CASAL DE TURISTAS ALEMÃES DESAPARECE EM VILA DO CONDE — PERTENCES FICARAM INTACTOS NO QUARTO",
+    sub:"Heinrich e Greta Schäfer, de Munique, perguntaram ao hostel pelo hospital encerrado e não regressaram; passaportes e dinheiro foram encontrados na pensão",
+    byline:null,dateline:"VILA DO CONDE, 7 de Junho —",twocol:false,
+    body:`<p>D. Rosa Pinheiro, proprietária da Pensão Atlântico, tem dado a mesma entrevista há três dias. «Eram um casal simpático. Alemães, educados, pagaram adiantado. Perguntaram pelo hospital velho. Apontei-lhes a direcção. Nunca mais os vi.»</p><p>Os Schäfer — Heinrich, 45 anos, e Greta, 43 — desapareceram na sexta-feira. No quarto deixaram a bagagem completa, os passaportes, o dinheiro, as máquinas fotográficas e o guia turístico com as páginas dobradas. A PSP concluiu que o casal terá regressado voluntariamente ao país de origem — o que levantou uma questão que ninguém respondeu publicamente: como se regressa sem passaporte?</p><p>A embaixada alemã enviou um funcionário que assistiu às buscas em silêncio. O processo foi encerrado por acordo entre as autoridades portuguesas e o consulado alemão. A pensão ainda tem os pertences guardados numa caixa.</p>`
+  },
+  {
+    ts:19850901,date:"12 de Outubro de 1983",edition:"Ano XLVIII — N.º 5.901",tag:"OPINIÃO",
+    headline:"O HOSPITAL DA BOA ESPERANÇA E A CÂMARA MUNICIPAL QUE PREFERE NÃO VER",
+    sub:"Seis anos após o encerramento, o edifício deteriora-se e os desaparecimentos acumulam-se; a autarquia não tem pressa",
+    byline:"Por Ernesto Vilaça, colaborador",dateline:null,twocol:true,
+    body:`<p>Em 1967, as autoridades encerraram o Hospital da Boa Esperança com a promessa de que o edifício seria «reconvertido ou demolido em prazo razoável». Dezasseis anos depois, o prazo razoável ainda não chegou. O hospital continua de pé, as janelas continuam partidas, e as famílias de pelo menos dois homens desaparecidos nas suas imediações continuam sem resposta.</p><p>Perguntei ao presidente da Câmara Municipal o que estava previsto para o edifício. Respondeu que «o assunto está em análise». Perguntei desde quando. Respondeu que «há algum tempo». Pedi uma data. Respondeu que tinha outra reunião.</p><div class="pull-quote">«O hospital já engoliu pessoas suficientes enquanto estava aberto. Não precisava de continuar a fazê-lo depois de encerrado.»</div><p>A verdade é que demolir ou selar um edifício deste porte custa dinheiro que a autarquia diz não ter. E enquanto se espera pelo dinheiro, o edifício deteriora-se mais, o custo sobe, e a câmara tem cada vez menos razões para agir. É um ciclo conveniente para quem não quer fazer nada. O que não é conveniente são as famílias que ficam.</p>`
+  },
+  {
+    ts:19810903,date:"3 de Setembro de 1981",edition:"Ano XLVI — N.º 5.104",tag:"DESAPARECIMENTO",
+    headline:"JOVEM DE 19 ANOS DESAPARECE APÓS VISITA AO HOSPITAL ABANDONADO DA BOA ESPERANÇA",
+    sub:"Rute Azevedo foi vista pela última vez nas imediações do edifício encerrado; PSP admite fuga voluntária, família discorda",
+    byline:null,dateline:"VILA DO CONDE, 2 de Setembro —",twocol:false,
+    body:`<p>A jovem Rute Maria Azevedo, 19 anos, natural de Vila do Conde e estudante do liceu, encontra-se desaparecida desde a noite de sábado. Os pais comunicaram o desaparecimento à PSP na madrugada de domingo após não conseguirem localizar a filha.</p><p>Uma amiga que esteve com Rute durante a tarde afirmou que a jovem mencionou querer «ir ver as ruínas do velho hospital» antes de regressar a casa. Não houve mais contacto. As amigas descrevem Rute como «muito de casa», estudiosa, pouco dada a aventuras — o que torna a hipótese de fuga voluntária difícil de aceitar para quem a conhece.</p><p>A PSP mobilizou meios durante quarenta e oito horas na zona envolvente do Hospital da Boa Esperança, sem resultado. O processo foi arquivado como fuga voluntária. Os pais prometeram continuar a procurar por meios próprios.</p>`
+  },
+  {
+    ts:19770314,date:"14 de Março de 1977",edition:"Ano XLII — N.º 3.841",tag:"NOTÍCIA LOCAL",
+    headline:"TRABALHADOR DE VILA DO CONDE DESAPARECE SEM RASTO NAS IMEDIAÇÕES DO ANTIGO HOSPITAL DA BOA ESPERANÇA",
+    sub:"Manuel Ferreira, 34 anos, não regressou a casa na noite de quinta-feira; GNR encerra processo como fuga voluntária após dois dias de buscas",
+    byline:null,dateline:"VILA DO CONDE, 13 de Março —",twocol:false,
+    body:`<p>Manuel Augusto Ferreira, 34 anos, trabalhador na fábrica de conservas Samodães e residente na Rua das Pedras Negras, não regressou a casa na noite de quinta-feira passada. A esposa, Conceição Ferreira, deu parte do desaparecimento ao posto da GNR ao amanhecer de sexta-feira.</p><p>Segundo testemunhos recolhidos pela nossa redacção, Manuel Ferreira foi visto pela última vez a caminhar em direcção à estrada do Alto do Moinho, onde se encontra o antigo Hospital da Boa Esperança, encerrado há dez anos. As autoridades realizaram buscas na área durante dois dias sem encontrar qualquer indício. O inspector responsável declarou que «não existem elementos que apontem para qualquer crime» e o processo foi arquivado como desaparecimento voluntário.</p><p>Conceição Ferreira contesta a versão. «Se o Manuel quisesse ir embora, teria levado o dinheiro que estava em cima da cómoda», disse ao nosso jornal. «Não tocou em nada.» O dinheiro ainda estava lá quando a nossa redacção a visitou.</p>`
+  }
+];
+
+const P=[
+  {number:"VC-22-18877",date:"13/06/2022",name:"DRUMMOND, Isabela Costa",born:"04/02/1996",age:"26 anos",sex:"Feminino",height:"1,65 m",weight:"58 kg",eyes:"Castanhos",hair:"Preto, encaracolado, comprido",address:"Hostel Atlântico, Vila do Conde (temporário). Residência: Belo Horizonte, Brasil.",lastSeen:"12/06/2022 — ~22h15",lastLoc:"Muro oeste do Hospital da Boa Esperança (telemóvel encontrado desligado no local)",clothing:"Casaco bege, calças de ganga escuras, sapatilhas brancas. Mochila não encontrada.",reporter:"Funcionários do Hostel Atlântico",officer:"Insp. Coord. Margarida Fonseca — PSP / GNR",notes:"Turista brasileira a solo. Saiu do hostel após conversa em grupo sobre o Boa Esperança. Telemóvel encontrado desligado junto ao muro oeste — único pertence localizado. Embaixada brasileira notificada. Buscas conjuntas PSP/GNR durante 4 dias. Processo enviado ao SEF; devolvido sem diligências. Família contestou a classificação.",conclusion:"ABANDONO VOLUNTÁRIO DE VIAGEM",closed:"30/06/2022"},
+  {number:"VC-19-16042",date:"05/03/2019",name:"BAPTISTA, Jorge Manuel",born:"22/07/1960",age:"58 anos",sex:"Masculino",height:"1,74 m",weight:"82 kg",eyes:"Castanhos",hair:"Grisalho, curto",address:"Rua das Acácias, n.º 7, Vila do Conde",lastSeen:"04/03/2019 — ~07h45",lastLoc:"Trilho junto ao Hospital da Boa Esperança (percurso habitual da caminhada matinal)",clothing:"Fato de treino azul, sapatilhas cinzentas, boné preto",reporter:"Conceição Baptista (cônjuge)",officer:"Agente Principal Hélder Nunes — PSP Vila do Conde",notes:"Percorria o mesmo trilho há 20 anos. Havia comentado sentir-se 'observado' naquela zona nos meses anteriores. Buscas em 05–07/03. Sem pistas físicas. Sem movimentos bancários. PSP recusou estabelecer ligação com casos anteriores.",conclusion:"FUGA VOLUNTÁRIA PROVÁVEL",closed:"20/03/2019"},
+  {number:"VC-15-9203",date:"07/10/2015",name:"TAVARES, Maria de Fátima",born:"19/03/1978",age:"37 anos",sex:"Feminino",height:"1,61 m",weight:"57 kg",eyes:"Castanhos",hair:"Preto, liso, comprido",address:"Rua do Padrão, n.º 22, Vila do Conde",lastSeen:"06/10/2015 — ~19h00",lastLoc:"Área do Hospital da Boa Esperança. Cães de rastreio perderam o rasto junto ao muro norte.",clothing:"Casaco cinzento-escuro, calças de ganga pretas, sapatilhas brancas. Telemóvel não encontrado.",reporter:"Familiar (protecção do menor coabitante)",officer:"Agente Principal Fátima Correia — PSP Vila do Conde",notes:"Saiu para procurar o filho de 12 anos, que havia saído sem autorização e regressou a casa durante a noite em boas condições. Buscas em 07–09/10. Nenhum pertence localizado. Sem testemunhas directas. Sem movimentos bancários após 06/10. PJ recusou inquérito.",conclusion:"FUGA VOLUNTÁRIA PROVÁVEL",closed:"22/10/2015"},
+  {number:"PJ-14-0092",date:"10/01/2014",name:"LEMOS, Catarina Isabel",born:"03/07/1975",age:"38 anos",sex:"Feminino",height:"1,66 m",weight:"61 kg",eyes:"Verdes",hair:"Castanho-avermelhado, médio",address:"Rua de Santa Catarina, n.º 201, 2.º Esq., Porto",lastSeen:"09/01/2014 — hora indeterminada",lastLoc:"Portão principal do Hospital da Boa Esperança (veículo localizado no local)",clothing:"Casaco cinzento, calças pretas, botas de inverno. Computador e materiais no veículo.",reporter:"Prof. Rui Sequeira (ICBAS / U.Porto)",officer:"Insp. Coord. Sónia Melo — PJ Porto",notes:"Investigadora de história da medicina. Ficheiros sobre o Boa Esperança apagados do computador — PJ classificou como irrelevante. Sem sinais de luta no veículo. Interior do hospital não inspeccionado (sem mandado). Sem movimentos bancários após a data.",conclusion:"ABANDONO VOLUNTÁRIO DO DOMICÍLIO",closed:"22/01/2014"},
+  {number:"VC-07-13801",date:"27/10/2007",name:"VALENTE, Rodrigo Filipe",born:"09/06/1978",age:"29 anos",sex:"Masculino",height:"1,76 m",weight:"71 kg",eyes:"Castanhos",hair:"Castanho, curto",address:"Rua Nova do Calvário, n.º 55, Vila do Conde",lastSeen:"24/10/2007 — ~20h30",lastLoc:"Desconhecida. Reapareceu em 27/10 na Estrada do Monte, a 2 km do Boa Esperança.",clothing:"Calças de ganga, t-shirt branca. Reapareceu descalço — calçado não encontrado.",reporter:"Ana Valente (cônjuge)",officer:"Insp. Rui Esteves — PSP Vila do Conde",notes:"ÚNICO CASO DE REAPARECIMENTO ligado à zona. Encontrado em desorientação severa por agricultores. Sem lesões físicas, sem patologia identificada. Declarou não recordar nada dos três dias. Frase registada pelos médicos: 'Não havia nada. Nenhum som, nenhuma luz. Só espera.' Recusou continuar a falar. Arquivo após 30 dias sem conclusões.",conclusion:"REAPARECIMENTO — SEM CONCLUSÕES",closed:"27/11/2007"},
+  {number:"VC-09-11304",date:"03/08/2009",name:"CARVALHO, Benedita Rosa",born:"22/02/1938",age:"71 anos",sex:"Feminino",height:"1,55 m",weight:"58 kg",eyes:"Castanhos",hair:"Branco, curto",address:"Rua do Farol, n.º 4, Vila do Conde",lastSeen:"02/08/2009 — ~14h00",lastLoc:"Desconhecida. Porta de casa aberta, sem bilhete.",clothing:"Vestido florido azul e verde, chinelos de quarto.",reporter:"Lurdes Carvalho (filha, coabitante)",officer:"Insp. Ana Borges — GNR Vila do Conde",notes:"Enfermeira no Boa Esperança de 1962 a 1967. Insónias e afirmações de 'ouvir vozes' nos meses anteriores — avaliação médica sem diagnóstico. Saiu de chinelos, indicando deslocação curta prevista. Buscas em 03 e 04/08. Nenhum rasto. PJ recusou inquérito.",conclusion:"DESORIENTAÇÃO POSSÍVEL / FUGA VOLUNTÁRIA",closed:"14/08/2009"},
+  {number:"VC-03-8847",date:"15/03/2003",name:"FIGUEIREDO, Tomás Eduardo",born:"30/09/1986",age:"16 anos",sex:"Masculino",height:"1,69 m",weight:"60 kg",eyes:"Castanhos",hair:"Preto, curto",address:"Rua Marquês de Pombal, n.º 88, Vila do Conde",lastSeen:"14/03/2003 — 22h15",lastLoc:"Entrada principal do Hospital da Boa Esperança (4 testemunhas no exterior)",clothing:"Blusão preto, calças de ganga, sapatilhas brancas. Câmara fotográfica descartável.",reporter:"Ricardo Figueiredo (pai)",officer:"Insp. Paulo Vítor — PSP Vila do Conde",notes:"Menor. Entrou no edifício como prova de coragem na presença de 4 amigos. Inspecção com bombeiros: nenhum rasto, nem a câmara. Amigos afirmam ter vigiado a única entrada aparente. Processo enviado ao MP; devolvido sem instrução.",conclusion:"FUGA VOLUNTÁRIA PROVÁVEL",closed:"28/03/2003"},
+  {number:"VC-97-5512",date:"27/10/1997",name:"MONTEIRO, Elvira das Dores",born:"14/08/1945",age:"52 anos",sex:"Feminino",height:"1,59 m",weight:"65 kg",eyes:"Castanhos",hair:"Castanho-escuro, ondulado",address:"Rua de São João, n.º 11, Vila do Conde",lastSeen:"26/10/1997 — ~15h00",lastLoc:"Estrada antiga junto ao Hospital da Boa Esperança (testemunha: D. Fátima Sousa)",clothing:"Vestido floral preto e branco, casaco bege, sapatos de salto baixo pretos",reporter:"Artur Monteiro (cônjuge)",officer:"Sub-Comissário Hélder Teixeira — PSP Vila do Conde",notes:"Destino declarado (cemitério) fica na direcção oposta ao local do avistamento. Testemunha descreve andar lento e dissociado. Cães sem resultado. Sem movimentos bancários. Marido continuou buscas por conta própria.",conclusion:"FUGA VOLUNTÁRIA PROVÁVEL",closed:"03/11/1997"},
+  {number:"PJ-93-0774",date:"16/04/1993",name:"SIMÕES, Paulo Renato",born:"21/11/1961",age:"31 anos",sex:"Masculino",height:"1,75 m",weight:"72 kg",eyes:"Castanhos",hair:"Preto, curto",address:"Rua de Cedofeita, n.º 412, 3.º Dto., Porto",lastSeen:"15/04/1993 — hora indeterminada",lastLoc:"Automóvel junto ao Hospital da Boa Esperança (Renault 5 branco, PO-44-37)",clothing:"Indeterminado. Caderno de notas encontrado no veículo aberto.",reporter:"Redacção d'O Primeiro de Janeiro",officer:"Insp. Luís Ferraz — PJ Porto / Delegação de Braga",notes:"Jornalista em trabalho sobre o Boa Esperança. Caderno com páginas finais em branco. Veículo sem sinais de luta. Hospital inspeccionado: nenhum rasto. Processo encerrado por insuficiência de provas.",conclusion:"ABANDONO VOLUNTÁRIO DA ACTIVIDADE PROFISSIONAL",closed:"07/05/1993"},
+  {number:"VC-89-3301",date:"06/06/1989",name:"SCHÄFER, Heinrich K. / SCHÄFER, Greta I.",born:"12/04/1944 / 03/09/1946",age:"45 / 43 anos",sex:"M / F",height:"1,80 m / 1,67 m",weight:"83 kg / 62 kg",eyes:"Cinzentos / Azuis",hair:"Grisalho / Louro",address:"Pensão Atlântico, Vila do Conde. Residência: Munique, Alemanha.",lastSeen:"05/06/1989 — hora indeterminada",lastLoc:"Área do Hospital da Boa Esperança (depoimento de D. Rosa Pinheiro)",clothing:"Indeterminado. Passaportes, dinheiro e bagagem permaneceram no quarto.",reporter:"Rosa Pinheiro (proprietária da Pensão Atlântico)",officer:"Insp. Carlos Sequeira — PSP Vila do Conde",notes:"Duplo desaparecimento de turistas alemães. Embaixada notificada. Buscas em 07–09/06. Pertences intactos. Encerrado por acordo com consulado alemão.",conclusion:"PRESUME-SE REGRESSO AO PAÍS DE ORIGEM",closed:"18/06/1989"},
+  {number:"VC-85-2094",date:"20/11/1985",name:"NOGUEIRA, Álvaro Sousa",born:"07/03/1917",age:"68 anos",sex:"Masculino",height:"1,68 m",weight:"70 kg",eyes:"Azuis",hair:"Branco, escasso",address:"Largo da Matriz, n.º 2, Vila do Conde",lastSeen:"19/11/1985 — 08h30",lastLoc:"Rua do Hospital Velho — último avistamento confirmado",clothing:"Casaco cinzento, chapéu de feltro preto, bengalão de castanho",reporter:"Margarida Nogueira (filha)",officer:"Chefe Américo Lopes — GNR Vila do Conde",notes:"Ex-clínico geral no Boa Esperança de 1955 a 1967. Havia mencionado desejo de 'rever o lugar' e 'coisas por acabar'. Sem diagnóstico de demência. Buscas em 20 e 21/11. Nenhum pertence localizado. PJ recusou inquérito.",conclusion:"FUGA VOLUNTÁRIA PROVÁVEL",closed:"02/12/1985"},
+  {number:"VC-81-1188",date:"02/09/1981",name:"AZEVEDO, Rute Maria",born:"04/02/1962",age:"19 anos",sex:"Feminino",height:"1,64 m",weight:"56 kg",eyes:"Verdes",hair:"Louro-acastanhado, comprido",address:"Av. Infante D. Henrique, n.º 33, Vila do Conde",lastSeen:"01/09/1981 — 18h45",lastLoc:"Arredores do Hospital da Boa Esperança (declaração de testemunha)",clothing:"Blusa branca, calças de ganga azul, sandálias castanhas",reporter:"Hernâni Azevedo (pai)",officer:"Insp. Rogério Bessa — PSP Vila do Conde",notes:"Sem problemas académicos ou familiares. Indicou a amiga que queria 'ver as ruínas'. Buscas de 02 a 04/09. Nenhum pertence. Sem movimentos bancários. Sem contacto posterior.",conclusion:"FUGA VOLUNTÁRIA PROVÁVEL",closed:"09/09/1981"},
+  {number:"VC-77-0341",date:"14/03/1977",name:"FERREIRA, Manuel Augusto",born:"12/06/1942",age:"34 anos",sex:"Masculino",height:"1,72 m",weight:"74 kg",eyes:"Castanhos",hair:"Castanho escuro",address:"Rua das Pedras Negras, n.º 7, Vila do Conde",lastSeen:"13/03/1977 — 21h00",lastLoc:"Estrada do Alto do Moinho, proximidades do Hospital da Boa Esperança",clothing:"Fato de trabalho azul-escuro, botas de couro castanho",reporter:"Conceição Ferreira (cônjuge)",officer:"Insp. Eduardo Matos — GNR Vila do Conde",notes:"Emprego estável, sem conflitos familiares. Dinheiro deixado em casa intocado. Nenhum levantamento bancário posterior. Buscas em 14 e 15/03 sem resultado. Sem pistas físicas.",conclusion:"FUGA VOLUNTÁRIA PROVÁVEL",closed:"22/03/1977"}
+];
+
+let ni=0,pi=0;
+function switchTab(t){
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>{b.classList.toggle('active',(i===0&&t==='news')||(i===1&&t==='police'));});
+  document.getElementById('panel-news').classList.toggle('active',t==='news');
+  document.getElementById('panel-police').classList.toggle('active',t==='police');
+}
+function renderNews(i){
+  const n=N[i];
+  document.getElementById('news-info').textContent=`Notícia ${i+1} de ${N.length}`;
+  const byl=n.byline?`<div class="byline">${n.byline}</div>`:'';
+  const dl=n.dateline?`<div class="news-dateline">${n.dateline}</div>`:'';
+  document.getElementById('news-container').innerHTML=`
+    <div class="newspaper">
+      <span class="aged">${n.edition}</span>
+      <div class="paper-header">
+        <div class="paper-masthead">O Correio de Vila do Conde</div>
+        <hr class="paper-rule">
+        <div class="paper-meta">FUNDADO EM 1935 &nbsp;·&nbsp; ${n.date}</div>
+      </div>
+      <span class="news-tag">${n.tag}</span>
+      <div class="news-headline">${n.headline}</div>
+      <div class="news-sub">${n.sub}</div>
+      ${byl}<hr class="news-divider">${dl}
+      <div class="news-body${n.twocol?' two-col':''}">${n.body}</div>
+    </div>`;
+}
+function renderPolice(i){
+  const p=P[i];
+  document.getElementById('police-info').textContent=`Ficha ${i+1} de ${P.length}`;
+  document.getElementById('police-container').innerHTML=`
+    <div class="police-file">
+      <div class="file-header">
+        <div><div class="file-org">República Portuguesa — Ministério da Administração Interna</div><div class="file-dept">Ficha de Pessoa Desaparecida</div></div>
+        <div class="file-number"><div class="file-num-label">Processo N.º</div><div class="file-num-val">${p.number}</div></div>
+      </div>
+      <div class="file-status closed">⬛ ARQUIVADO — ${p.conclusion}</div>
+      <div class="file-body">
+        <div class="file-photo-row">
+          <div class="file-photo"><div><i class="ti ti-user photo-icon" aria-hidden="true"></i><span>SEM FOTOGRAFIA<br>EM ARQUIVO</span></div></div>
+          <div style="flex:1;">
+            <div class="file-grid">
+              <div><div class="field-label">Nome completo</div><div class="field-val">${p.name}</div></div>
+              <div><div class="field-label">Data de nascimento</div><div class="field-val">${p.born}</div></div>
+              <div><div class="field-label">Idade à data</div><div class="field-val">${p.age}</div></div>
+              <div><div class="field-label">Sexo</div><div class="field-val">${p.sex}</div></div>
+              <div><div class="field-label">Altura</div><div class="field-val">${p.height}</div></div>
+              <div><div class="field-label">Peso</div><div class="field-val">${p.weight}</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="file-grid" style="margin-bottom:10px;">
+          <div><div class="field-label">Cor dos olhos</div><div class="field-val">${p.eyes}</div></div>
+          <div><div class="field-label">Cabelo</div><div class="field-val">${p.hair}</div></div>
+        </div>
+        <div style="margin-bottom:10px;"><div class="field-label">Morada</div><div class="field-val">${p.address}</div></div>
+        <div class="file-section-title">Circunstâncias do desaparecimento</div>
+        <div class="file-grid" style="margin-bottom:10px;">
+          <div><div class="field-label">Última vez visto(a)</div><div class="field-val">${p.lastSeen}</div></div>
+          <div><div class="field-label">Participante</div><div class="field-val">${p.reporter}</div></div>
+        </div>
+        <div style="margin-bottom:10px;"><div class="field-label">Último local conhecido</div><div class="field-val">${p.lastLoc}</div></div>
+        <div style="margin-bottom:10px;"><div class="field-label">Vestuário</div><div class="field-val dash">${p.clothing}</div></div>
+        <div class="file-section-title">Notas da investigação</div>
+        <div class="file-notes">${p.notes}</div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:12px;flex-wrap:wrap;gap:8px;">
+          <div><div class="field-label">Responsável</div><div class="field-val">${p.officer}</div></div>
+          <div class="stamp">Arquivado</div>
+        </div>
+      </div>
+      <div class="file-footer">
+        <span>Participação: ${p.date}</span>
+        <span>Encerrado em: ${p.closed}</span>
+      </div>
+    </div>`;
+}
+function prev(t){if(t==='news'){ni=(ni-1+N.length)%N.length;renderNews(ni);}else{pi=(pi-1+P.length)%P.length;renderPolice(pi);}}
+function next(t){if(t==='news'){ni=(ni+1)%N.length;renderNews(ni);}else{pi=(pi+1)%P.length;renderPolice(pi);}}
+renderNews(0);renderPolice(0);
+</script>
